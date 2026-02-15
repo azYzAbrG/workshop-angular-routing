@@ -1,0 +1,102 @@
+<div class="container">
+
+  <h3 class="mb-3">Liste des suggestions</h3>
+
+  <!-- Search / Filter (Two-way binding) -->
+  <div class="row g-2 mb-3">
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        type="text"
+        placeholder="Rechercher par titre..."
+        [(ngModel)]="searchTitle"
+      />
+    </div>
+
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        type="text"
+        placeholder="Filtrer par catégorie..."
+        [(ngModel)]="searchCategory"
+      />
+    </div>
+  </div>
+
+  <!-- No results -->
+  <div *ngIf="filteredSuggestions.length === 0" class="alert alert-info">
+    Aucune suggestion trouvée.
+  </div>
+
+  <!-- Cards -->
+  <div class="row g-3">
+    <div class="col-md-6" *ngFor="let s of filteredSuggestions">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+
+          <div class="d-flex justify-content-between align-items-start">
+            <h5 class="card-title mb-1">{{ s.title }}</h5>
+            <small class="text-muted">{{ s.date | date:'dd/MM/yyyy' }}</small>
+          </div>
+
+          <p class="card-text text-muted mb-3">
+            {{ s.description }}
+          </p>
+
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-dark">{{ s.category }}</span>
+
+            <span class="badge" [ngClass]="badgeClass(s.status)">
+              {{ s.status }}
+            </span>
+
+            <span class="ms-auto">
+              <span class="badge bg-primary">
+                Likes: {{ s.nbLikes }}
+              </span>
+            </span>
+          </div>
+
+          <!-- Buttons (hidden if refused) -->
+          <div class="d-flex gap-2" *ngIf="s.status !== 'refusee'">
+            <button class="btn btn-outline-primary btn-sm" (click)="like(s)">
+              Like
+            </button>
+
+            <button class="btn btn-outline-success btn-sm" (click)="addToFavorites(s)">
+              Ajouter aux favoris
+            </button>
+          </div>
+
+          <!-- If refused -->
+          <div *ngIf="s.status === 'refusee'" class="alert alert-danger py-2 mt-2 mb-0">
+            Suggestion refusée : aucune action possible.
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4" />
+
+  <!-- Favorites -->
+  <h5 class="mb-2">Favoris ({{ favorites.length }})</h5>
+
+  <div *ngIf="favorites.length === 0" class="text-muted">
+    Aucun favori pour le moment.
+  </div>
+
+  <ul class="list-group" *ngIf="favorites.length > 0">
+    <li class="list-group-item d-flex justify-content-between align-items-center"
+        *ngFor="let f of favorites">
+      <div>
+        <strong>{{ f.title }}</strong>
+        <span class="text-muted"> — {{ f.category }}</span>
+      </div>
+      <span class="badge bg-primary rounded-pill">{{ f.nbLikes }}</span>
+    </li>
+  </ul>
+
+</div>
+                                            
